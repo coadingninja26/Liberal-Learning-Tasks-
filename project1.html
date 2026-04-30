@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Shopping List</title>
+<style>
+body {
+    font-family: Arial;
+    background: #f8fafc;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container {
+    width:420px;
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 5px 20px rgba(0,0,0,0.1);
+}
+
+h2 {
+    text-align:center;
+    color:#334155;
+}
+
+input,select {
+    width:100%;
+    padding:10px;
+    margin:6px 0;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+button {
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    border:none;
+    border-radius:8px;
+    background:#3b82f6;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover {
+    background:#2563eb;
+}
+
+.item {
+    background:#f1f5f9;
+    padding:10px;
+    margin:5px 0;
+    border-radius:8px;
+}
+
+.done {
+    text-decoration: line-through;
+    color: gray;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>🛒 Shopping List</h2>
+
+<input id="name" placeholder="Item name">
+<input id="price" type="number" placeholder="Price">
+<select id="category">
+<option>Dairy</option>
+<option>Vegetables</option>
+<option>Snacks</option>
+</select>
+
+<button onclick="addItem()">Add Item</button>
+<button onclick="showItems()">View List</button>
+<button onclick="totalCost()">Total Cost</button>
+
+<div id="output"></div>
+</div>
+
+<script>
+function addItem(){
+    let name=nameInput.value;
+    let price=priceInput.value;
+    let category=categoryInput.value;
+
+    let items=JSON.parse(localStorage.getItem("items"))||[];
+    items.push({name,price:Number(price),category,done:false});
+
+    localStorage.setItem("items",JSON.stringify(items));
+    alert("Added!");
+}
+
+const nameInput=document.getElementById("name");
+const priceInput=document.getElementById("price");
+const categoryInput=document.getElementById("category");
+
+function showItems(){
+    let items=JSON.parse(localStorage.getItem("items"))||[];
+    let out=document.getElementById("output");
+    out.innerHTML="";
+
+    items.forEach((i,index)=>{
+        out.innerHTML+=`
+        <div class="item ${i.done ? "done" : ""}">
+        ${i.name} - ₹${i.price} (${i.category})<br>
+        <button onclick="mark(${index})">✔ Purchased</button>
+        <button onclick="del(${index})">❌ Delete</button>
+        </div>`;
+    });
+}
+
+function mark(i){
+    let items=JSON.parse(localStorage.getItem("items"));
+    items[i].done=true;
+    localStorage.setItem("items",JSON.stringify(items));
+    showItems();
+}
+
+function del(i){
+    let items=JSON.parse(localStorage.getItem("items"));
+    items.splice(i,1);
+    localStorage.setItem("items",JSON.stringify(items));
+    showItems();
+}
+
+function totalCost(){
+    let items=JSON.parse(localStorage.getItem("items"))||[];
+    let total=0;
+    items.forEach(i=> total+=i.price);
+
+    document.getElementById("output").innerHTML=
+    `<div class="item">💰 Total Cost: ₹${total}</div>`;
+}
+</script>
+
+</body>
+</html>
