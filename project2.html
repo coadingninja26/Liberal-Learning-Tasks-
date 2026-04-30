@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Music Playlist Pro</title>
+
+<style>
+body {
+    font-family: 'Segoe UI';
+    background: radial-gradient(circle, #0f172a, #020617);
+    color: white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container {
+    width:420px;
+    padding:20px;
+    border-radius:15px;
+    background:rgba(0,0,0,0.7);
+    box-shadow:0 0 20px #22c55e;
+}
+
+h2 {
+    text-align:center;
+    color:#22c55e;
+}
+
+input {
+    width:100%;
+    padding:10px;
+    margin:6px 0;
+    border-radius:8px;
+    border:none;
+}
+
+button {
+    padding:8px;
+    margin:4px;
+    border:none;
+    border-radius:8px;
+    background:#22c55e;
+    color:black;
+    font-weight:bold;
+    cursor:pointer;
+    box-shadow:0 0 10px #22c55e;
+}
+
+.song {
+    background:rgba(255,255,255,0.1);
+    padding:10px;
+    margin:5px 0;
+    border-radius:8px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🎧 Music Playlist</h2>
+
+<input id="title" placeholder="Song Title">
+<input id="artist" placeholder="Artist">
+
+<button onclick="addSong()">Add Song</button>
+<button onclick="showSongs()">View All</button>
+<button onclick="showFav()">❤️ Favourites</button>
+<button onclick="shuffle()">🔀 Shuffle</button>
+
+<div id="output"></div>
+
+</div>
+
+<script>
+
+// ADD SONG
+function addSong(){
+    let title=document.getElementById("title").value;
+    let artist=document.getElementById("artist").value;
+
+    if(!title || !artist){
+        alert("Enter both fields!");
+        return;
+    }
+
+    let songs=JSON.parse(localStorage.getItem("songs"))||[];
+
+    songs.push({title,artist,fav:false});
+
+    localStorage.setItem("songs",JSON.stringify(songs));
+
+    alert("🎵 Song Added!");
+}
+
+// SHOW SONGS
+function showSongs(){
+    let songs=JSON.parse(localStorage.getItem("songs"))||[];
+
+    let out=document.getElementById("output");
+    out.innerHTML="<h3>🎵 All Songs</h3>";
+
+    songs.forEach((s,i)=>{
+        let heart = s.fav ? "❤️" : "🤍";
+
+        out.innerHTML+=`
+        <div class="song">
+        🎶 ${s.title} - ${s.artist}<br>
+        <button onclick="fav(${i})">${heart} Favourite</button>
+        <button onclick="del(${i})">Delete</button>
+        </div>`;
+    });
+
+    if(songs.length===0){
+        out.innerHTML+="<p>No songs added yet</p>";
+    }
+}
+
+// TOGGLE FAVOURITE
+function fav(i){
+    let songs=JSON.parse(localStorage.getItem("songs"));
+    songs[i].fav = !songs[i].fav;
+
+    localStorage.setItem("songs",JSON.stringify(songs));
+    showSongs();
+}
+
+// SHOW ONLY FAVOURITES
+function showFav(){
+    let songs=JSON.parse(localStorage.getItem("songs"))||[];
+    let out=document.getElementById("output");
+
+    out.innerHTML="<h3>❤️ Favourite Songs</h3>";
+
+    let found=false;
+
+    songs.forEach((s)=>{
+        if(s.fav){
+            found=true;
+            out.innerHTML+=`
+            <div class="song">
+            ❤️ ${s.title} - ${s.artist}
+            </div>`;
+        }
+    });
+
+    if(!found){
+        out.innerHTML+="<p>No favourite songs yet</p>";
+    }
+}
+
+// DELETE SONG
+function del(i){
+    let songs=JSON.parse(localStorage.getItem("songs"));
+    songs.splice(i,1);
+
+    localStorage.setItem("songs",JSON.stringify(songs));
+    showSongs();
+}
+
+// SHUFFLE PLAYLIST
+function shuffle(){
+    let songs=JSON.parse(localStorage.getItem("songs"))||[];
+
+    songs.sort(()=>Math.random()-0.5);
+
+    let out=document.getElementById("output");
+    out.innerHTML="<h3>🔀 Shuffled Playlist</h3>";
+
+    songs.forEach(s=>{
+        out.innerHTML+=`
+        <div class="song">
+        ${s.title} - ${s.artist}
+        </div>`;
+    });
+}
+
+</script>
+
+</body>
+</html>
